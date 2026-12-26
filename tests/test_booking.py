@@ -11,7 +11,7 @@ def service():
 def test_successful_booking(service):
     result = service.book("b1", "A", 10, 12)
 
-    assert result == {"id": "wrong"}
+    assert result == {"id": "b1"}
     assert service.get_state() == {"active_ids": ["b1"]}
 
 
