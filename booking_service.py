@@ -1,6 +1,4 @@
 class BookingError(Exception):
-    
-
     def __init__(self, code, status_code):
         self.code = code
         self.status_code = status_code
@@ -14,19 +12,16 @@ class BookingService:
         self.used_ids = set()
 
     def book(self, booking_id, room, start, end):
-        
+
         if booking_id in self.used_ids:
             raise BookingError("duplicate_id", 409)
 
-        
         if room not in self.rooms:
             raise BookingError("unknown_room", 404)
 
-        
         if not (0 <= start < end <= 24):
             raise BookingError("invalid_interval", 422)
 
-        
         for booking in self.bookings.values():
             if (
                 booking["room"] == room
@@ -35,7 +30,6 @@ class BookingService:
             ):
                 raise BookingError("overlap", 409)
 
-        
         self.bookings[booking_id] = {"room": room, "start": start, "end": end}
 
         self.used_ids.add(booking_id)

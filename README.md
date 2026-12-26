@@ -58,6 +58,27 @@ python -m uvicorn app:app
 
 `http://127.0.0.1:8000/docs`
 
+### Использование альтернативного файла конфигурации
+
+По умолчанию приложение загружает начальные данные из `examples/config.json`.
+
+Чтобы использовать другой файл конфигурации, перед запуском сервера укажите путь к нему через переменную окружения `APP_CONFIG`.
+
+**Windows PowerShell:**
+
+```powershell
+$env:APP_CONFIG = "path\to\config.json"
+python -m uvicorn app:app
+```
+
+**Linux / macOS:**
+
+```bash
+APP_CONFIG=path/to/config.json python -m uvicorn app:app
+```
+
+Вместо `path/to/config.json` укажите путь к своему файлу с начальными данными.
+
 ## API
 
 | Метод | Путь | Описание |
@@ -100,3 +121,107 @@ python -m ruff format --check .
 
 - Неуспешный запуск CI: [GitHub Actions — Failed](https://github.com/tnrssifk/meeting-room/actions/runs/51835508848/job/160253947959?pr=1)
 - Успешный запуск CI после исправления: [GitHub Actions — Passed](https://github.com/tnrssifk/meeting-room/actions/runs/51992494173)
+
+## Демонстрационный сценарий
+
+Запустите сервер из корня проекта:
+
+```bash
+python -m uvicorn app:app
+```
+
+Откройте второй терминал. Все запросы выполняются последовательно при работающем сервере.
+
+### 1. Проверка начального состояния
+
+```bash
+curl.exe -i http://127.0.0.1:8000/state
+```
+
+Ожидаемый ответ:
+
+```json
+{"active_ids":[]}
+```
+
+### 2. Создание брони A с 10 до 12
+
+```bash
+curl.exe -i -X POST http://127.0.0.1:8000/bookings -H "Content-Type: application/json" -d "{\"id\":\"b1\",\"room\":\"A\",\"start\":10,\"end\":12}"
+```
+
+Ожидается: `201 Created`
+
+```json
+{"id":"b1"}
+```
+
+### 3. Проверка пересечения
+
+```bash
+curl.exe -i -X POST http://127.0.0.1:8000/bookings -H "Content-Type: application/json" -d "{\"id\":\"b2\",\"room\":\"A\",\"start\":11,\"end\":12}"
+```
+
+Ожидается: `409 Conflict`
+
+```json
+{"detail":"overlap"}
+```
+
+### 4. Бронь с 12 до 13
+
+```bash
+curl.exe -i -X POST http://127.0.0.1:8000/bookings -H "Content-Type: application/json" -d "{\"id\":\"b3\",\"room\":\"A\",\"start\":12,\"end\":13}"
+```
+
+Ожидается: `201 Created`
+
+```json
+{"id":"b3"}
+```
+
+### 5. Бронирование комнаты B
+
+```bash
+curl.exe -i -X POST http://127.0.0.1:8000/bookings -H "Content-Type: application/json" -d "{\"id\":\"b4\",\"room\":\"B\",\"start\":10,\"end\":12}"
+```
+
+Ожидается: `201 Created`
+
+```json
+{"id":"b4"}
+```
+
+### 6. Отмена брони b1
+
+```bash
+curl.exe -i -X DELETE http://127.0.0.1:8000/bookings/b1
+```
+
+Ожидается: `204 No Content` с пустым телом ответа.
+
+### 7. Повторное бронирование комнаты A
+
+```bash
+curl.exe -i -X POST http://127.0.0.1:8000/bookings -H "Content-Type: application/json" -d "{\"id\":\"b5\",\"room\":\"A\",\"start\":10,\"end\":12}"
+```
+
+Ожидается: `201 Created`
+
+```json
+{"id":"b5"}
+```
+
+### 8. Проверка итогового состояния
+
+```bash
+curl.exe -i http://127.0.0.1:8000/state
+```
+
+Ожидаемый ответ:
+
+```json
+{"active_ids":["b3","b4","b5"]}
+```
+
+Таким образом, проверяются пересечения интервалов, возможность начала брони ровно в момент окончания предыдущей, независимость комнат и освобождение интервала после отмены.
