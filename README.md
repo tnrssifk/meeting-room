@@ -98,5 +98,5 @@ python -m ruff format --check .
 
 Ссылки на запуски CI:
 
-- Неуспешный запуск: [добавить ссылку]
-- Успешный запуск после исправления: [добавить ссылку]
+- Неуспешный запуск CI: [GitHub Actions — Failed](https://github.com/tnrssifk/meeting-room/actions/runs/51835508848/job/160253947959?pr=1)
+- Успешный запуск CI после исправления: [GitHub Actions — Passed](https://github.com/tnrssifk/meeting-room/actions/runs/51992494173)
